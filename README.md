@@ -3,27 +3,33 @@
 An open-source Bible reader for phone, tablet and desktop. It is built as one installable
 Progressive Web App (PWA), and anyone can contribute code, translations and reading plans by pull request.
 
-> **Status: M0 Foundation / start of M1 Reader.** The reader shell works with a **small sample
-> dataset** (Genesis 1, Psalm 23 and John 1 from the public-domain WEB and KJV). Full translations,
-> notes, plans, sync and audio come in later milestones; see [the roadmap](#roadmap).
+> **Status: M1 Reader in progress.** The reader includes the **full text** of two public-domain
+> translations, the World English Bible (WEB) and the King James Version (KJV), imported from
+> eBible.org by the ingestion pipeline. Notes, plans, sync and audio come in later milestones; see
+> [the roadmap](#roadmap).
 
 ## Features today
 
 - Book and chapter navigation, previous/next chapter
 - Version picker grouped by language
 - Side-by-side compare of two versions (stacks on small screens)
-- Simple verse search in the current version (case-, accent- and punctuation-insensitive)
-- Installable PWA; the app shell and bundled translations are cached for offline use
+- Verse search in the current book or the whole Bible (case-, accent- and punctuation-insensitive)
+- Installable PWA; the app shell is precached and each book is cached the first time you read it
 - Credits dialog showing the license and attribution of every translation
-- Shareable links: the location lives in the URL, e.g. `#/web-sample/JHN/1:14?vs=kjv-sample`
+- Shareable links: the location lives in the URL, e.g. `#/web/JHN/1:14?vs=kjv`
 
 ## Repository layout
 
 ```
 apps/web/                 Vite + React + TypeScript PWA (the reader)
-packages/bible-data/      Translation JSON files, translation.schema.json, TypeScript helpers
+packages/bible-data/
+  sources/<id>.json       Source registry: where each translation comes from, license, pinned sha256
+  translations/<id>/      Generated text: manifest.json plus one <BOOK>.json per book
+  schemas/                JSON schemas (source, manifest, book)
+  src/                    TypeScript helpers (canon metadata, navigation, search)
 packages/plans/           Reading plan JSON files, plan.schema.json, TypeScript helpers
-scripts/validate-content.ts   Validates every translation and plan file
+scripts/ingest/           Ingestion CLI: download, verify, parse USFM, write translation files
+scripts/validate-content.ts   Validates every source, translation and plan file
 docs/LICENSING.md         Content licensing checklist
 .github/                  CI workflow, issue and pull request templates, CODEOWNERS
 ```
@@ -43,17 +49,23 @@ npm run dev          # http://localhost:5173
 | `npm run lint` | ESLint on the whole repo |
 | `npm run typecheck` | TypeScript checks for every package, the app and scripts |
 | `npm test` | Unit tests (Vitest) |
-| `npm run validate:content` | Validate translations and plans against their JSON schemas plus extra rules |
+| `npm run ingest -- <id>` | Download, verify and import one registered source (e.g. `npm run ingest -- web`) |
+| `npm run ingest -- --all` | Re-import every source in `packages/bible-data/sources/` |
+| `npm run ingest -- <id> --archive <file.zip>` | Import from a local copy of the archive instead of downloading |
+| `npm run ingest -- <id> --accept-checksum` | The upstream archive changed: re-check its license, then pin the new sha256 |
+| `npm run validate:content` | Validate sources, translations and plans (schemas, canon coverage, verse order, leftover markup) |
 | `npm run build` | Production build of the PWA into `apps/web/dist` |
 | `npm run preview` | Serve the production build locally (service worker active) |
 | `npm run ci` | Everything CI runs, in order |
 
 ## Content: translations and plans
 
-Content is data, not code. To add a translation or plan you add one JSON file:
+Content is data, not code.
 
-- Translations: `packages/bible-data/translations/<id>.json`, schema in
-  [`packages/bible-data/schemas/translation.schema.json`](packages/bible-data/schemas/translation.schema.json)
+- Translations: add a registry entry `packages/bible-data/sources/<id>.json`
+  ([schema](packages/bible-data/schemas/source.schema.json)), then run `npm run ingest -- <id>`. The
+  pipeline writes `packages/bible-data/translations/<id>/manifest.json` and one JSON file per book.
+  The text is served as static files, never bundled into the JavaScript.
 - Plans: `packages/plans/plans/<id>.json`, schema in
   [`packages/plans/schemas/plan.schema.json`](packages/plans/schemas/plan.schema.json)
 
@@ -65,7 +77,7 @@ images, name or logo) is never accepted. Read [CONTRIBUTING.md](CONTRIBUTING.md)
 ## Roadmap
 
 1. **M0 Foundation:** repo, CI, contribution files, PWA shell *(this release)*
-2. **M1 Reader:** import 3 to 5 openly licensed translations, navigation, search, compare *(started)*
+2. **M1 Reader:** import 3 to 5 openly licensed translations, navigation, search, compare *(in progress: WEB and KJV imported)*
 3. **M2 Personal study:** local highlights, notes, bookmarks
 4. **M3 Accounts and sync**
 5. **M4 Plans**
