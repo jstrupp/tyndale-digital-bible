@@ -34,7 +34,8 @@ Commit messages: short imperative summary (`Add chapter picker`, `Fix search for
 
 ## Content contributions
 
-Content is data. You add or change JSON files; no code changes are needed.
+Content is data. You add or change JSON files (translations are generated from a registry entry by the
+ingestion pipeline); no app code changes are needed.
 
 ### Licensing rules (required for every translation, plan or audio PR)
 
@@ -60,13 +61,45 @@ The full checklist is in [docs/LICENSING.md](docs/LICENSING.md).
 
 ### Adding a translation
 
-1. Create `packages/bible-data/translations/<id>.json`. The file name must equal `translation.id`
-   (lowercase kebab-case, e.g. `asv`, `rvr1909`).
-2. Fill in the `translation` block: `id`, `language` (BCP 47), `name`, `license`, `license_url`,
-   `attribution`, `audio_available` (keep `false` unless audio is separately cleared). Use USFM book codes
-   (`GEN`, `PSA`, `JHN`…).
-3. Run `npm run validate:content` and fix every error.
-4. Open a PR using the **new translation** checklist.
+Translations are imported by the ingestion pipeline, not typed in by hand. The pipeline currently
+reads **USFM zip archives** (eBible.org publishes these for hundreds of openly licensed translations).
+
+1. **Check the license at the source.** Open the publisher's or eBible.org's details page and confirm the
+   text is public domain or openly licensed for redistribution (see [docs/LICENSING.md](docs/LICENSING.md)).
+2. **Add a registry entry** `packages/bible-data/sources/<id>.json` (lowercase kebab-case id, e.g. `asv`,
+   `rvr1909`), following [`source.schema.json`](packages/bible-data/schemas/source.schema.json):
+   ```json
+   {
+     "$schema": "../schemas/source.schema.json",
+     "id": "asv",
+     "name": "American Standard Version",
+     "abbreviation": "ASV",
+     "language": "en",
+     "language_name": "English",
+     "source_url": "https://ebible.org/Scriptures/details.php?id=eng-asv",
+     "download_url": "https://ebible.org/Scriptures/eng-asv_usfm.zip",
+     "format": "usfm-zip",
+     "license": "Public Domain",
+     "license_url": "https://ebible.org/Scriptures/details.php?id=eng-asv",
+     "attribution": "American Standard Version (1901), public domain. Text from eBible.org.",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "retrieved": "2026-01-01"
+   }
+   ```
+3. **Import it:** `npm run ingest -- asv --accept-checksum` on the first run pins the real sha256 of the
+   archive into the registry entry. Later runs (`npm run ingest -- asv`) refuse to import if the upstream
+   archive changes, so every import is reproducible. Downloads are cached in `.cache/ingest/` (git-ignored).
+   The output is `packages/bible-data/translations/<id>/manifest.json` plus one `<BOOK>.json` per book.
+   Books outside the 66-book Protestant canon (front matter, glossaries, deuterocanon) are skipped and
+   listed in the log; verses whose text exists only in a footnote are omitted with a warning.
+4. **Validate:** `npm run validate:content` checks the registry entry, that the manifest matches it, that a
+   translation marked complete has all 66 books with the canonical chapter counts, that verse numbers
+   ascend, that no verse is empty, and that no USFM markup is left in the text.
+5. Run `npm run ci`, then open a PR using the **new translation** checklist. Commit the registry entry and
+   the generated folder together. Name the source, license and license URL in the PR.
+
+Never edit the generated book files by hand: fix the parser (`scripts/ingest/usfm.ts`, with a unit test)
+or the source, then re-run the import.
 
 ### Adding a reading plan
 

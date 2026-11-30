@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/source.schema.json",
+  "id": "web",
+  "name": "World English Bible",
+  "abbreviation": "WEB",
+  "language": "en",
+  "language_name": "English",
+  "source_url": "https://ebible.org/Scriptures/details.php?id=eng-web",
+  "download_url": "https://ebible.org/Scriptures/eng-web_usfm.zip",
+  "format": "usfm-zip",
+  "license": "Public Domain",
+  "license_url": "https://ebible.org/Scriptures/details.php?id=eng-web",
+  "attribution": "World English Bible (WEB), public domain. \"World English Bible\" is a trademark of eBible.org. Text from eBible.org.",
+  "sha256": "9d0fc1372e34140da9fad77175fd3da69adee997f5f6c21b5db3e74811625966",
+  "retrieved": "2026-11-30",
+  "notes": "eBible.org edition eng-web (\"World English Bible Classic\"), which also contains deuterocanonical books; only the 66-book Protestant canon is imported."
+}

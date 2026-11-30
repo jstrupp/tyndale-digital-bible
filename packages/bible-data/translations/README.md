@@ -1,17 +1,21 @@
 # Translations
 
-Each `.json` file in this folder is one translation, validated against
-[`../schemas/translation.schema.json`](../schemas/translation.schema.json) by `npm run validate:content`.
-The file name must equal `translation.id` (for example `web-sample.json` has `"id": "web-sample"`).
+Everything in this folder is **generated** by the ingestion pipeline (`npm run ingest -- <id>`) from a
+registry entry in [`../sources/`](../sources/). Do not edit these files by hand; see
+[CONTRIBUTING.md](../../../CONTRIBUTING.md#adding-a-translation).
 
-**The files here now are SAMPLES** (`"sample": true`). They contain only Genesis 1, Psalm 23 and
-John 1 from two public-domain translations, so the reader can be built and tested.
+Layout, one folder per translation:
 
-| File | Translation | License | Source |
+```
+<id>/manifest.json   translation metadata (license, attribution, source sha256) and the book list
+                     with chapter and verse counts; schema: ../schemas/translation-manifest.schema.json
+<id>/<BOOK>.json     the text of one book (USFM code, e.g. GEN.json); schema: ../schemas/book.schema.json
+```
+
+The web app serves these as static files under `/content/translations/` (plus a generated `index.json`),
+loads one book at a time, and the service worker caches each book on first read.
+
+| Folder | Translation | License | Source |
 |---|---|---|---|
-| `web-sample.json` | World English Bible (sample) | Public Domain | https://ebible.org/web/ (text retrieved via https://bible-api.com/) |
-| `kjv-sample.json` | King James Version (sample) | Public Domain (outside the UK) | https://bible-api.com/ |
-
-Rules for adding a translation are in [CONTRIBUTING.md](../../../CONTRIBUTING.md) and
-[docs/LICENSING.md](../../../docs/LICENSING.md). In short: name the source, the license and the
-permission. Content copied from YouVersion is never accepted.
+| `web/` | World English Bible (66 books) | Public Domain | https://ebible.org/Scriptures/details.php?id=eng-web |
+| `kjv/` | King James Version (66 books) | Public Domain outside the United Kingdom (Crown letters patent apply in the UK) | https://ebible.org/Scriptures/details.php?id=eng-kjv2006 |

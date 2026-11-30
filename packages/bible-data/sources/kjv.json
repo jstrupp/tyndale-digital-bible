@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/source.schema.json",
+  "id": "kjv",
+  "name": "King James Version",
+  "abbreviation": "KJV",
+  "language": "en",
+  "language_name": "English",
+  "source_url": "https://ebible.org/Scriptures/details.php?id=eng-kjv2006",
+  "download_url": "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip",
+  "format": "usfm-zip",
+  "license": "Public Domain (outside the United Kingdom)",
+  "license_url": "https://ebible.org/Scriptures/details.php?id=eng-kjv2006",
+  "attribution": "King James (Authorized) Version, 1769 standardized text, from eBible.org. Public domain outside the United Kingdom; in the UK, Crown letters patent give Cambridge University Press, Oxford University Press and Collins exclusive printing rights.",
+  "sha256": "b6faa67117ccaba49df9e7df224a553f11758ae7c5d58f0f7979e2b73ac4480b",
+  "retrieved": "2026-11-30",
+  "notes": "eBible.org edition eng-kjv2006 (protocanon only). eBible.org states that letters patent give Cambridge University Press, Oxford University Press and Collins exclusive rights to print this translation in the UK; permission is required to print or import printed copies there."
+}

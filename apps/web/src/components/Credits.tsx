@@ -23,6 +23,7 @@ export function Credits({ translations, onClose }: Props) {
             <li key={t.id}>
               <strong>{t.name}</strong>
               {t.sample && <span className="badge">sample</span>}
+              {t.complete && <span className="badge">complete</span>}
               <div>
                 License:{' '}
                 <a href={t.license_url} target="_blank" rel="noreferrer">
