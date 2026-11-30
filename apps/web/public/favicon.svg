@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tyndale Digital Bible">
+  <rect width="512" height="512" rx="96" fill="#1f3a5f"/>
+  <circle cx="256" cy="168" r="56" fill="#d9a441"/>
+  <path d="M96 236c56-20 112-16 152 12v176c-40-28-96-32-152-12z" fill="#faf7f0"/>
+  <path d="M416 236c-56-20-112-16-152 12v176c40-28 96-32 152-12z" fill="#faf7f0"/>
+  <path d="M256 248v176" stroke="#1f3a5f" stroke-width="10"/>
+</svg>

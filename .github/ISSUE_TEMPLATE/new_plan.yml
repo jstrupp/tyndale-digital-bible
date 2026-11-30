@@ -1,0 +1,51 @@
+name: New reading plan
+description: Propose a reading plan. Plans list references only; devotional text must be original or openly licensed.
+labels: [content, plan]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Plans contain Scripture **references only**, never copied Bible text.
+        Do not copy, translate or paraphrase plans from YouVersion or other proprietary sources.
+        See [docs/LICENSING.md](../blob/main/docs/LICENSING.md).
+  - type: input
+    id: title
+    attributes:
+      label: Plan title
+    validations:
+      required: true
+  - type: input
+    id: length
+    attributes:
+      label: Number of days
+    validations:
+      required: true
+  - type: textarea
+    id: outline
+    attributes:
+      label: Outline
+      description: Short description and a few example days (references such as JHN 1:1-18).
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Author of the plan and devotional text
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License for the plan text
+      placeholder: e.g. CC BY 4.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: The plan and devotional text are my own original work, or openly licensed and credited.
+          required: true
+        - label: Nothing is taken from YouVersion or another proprietary plan.
+          required: true

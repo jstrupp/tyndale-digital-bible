@@ -1,0 +1,59 @@
+name: New translation
+description: Propose adding a Bible translation. Source, license and permission are required.
+labels: [content, translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read [docs/LICENSING.md](../blob/main/docs/LICENSING.md) first.
+        Translations without a verifiable source, license and permission cannot be accepted.
+        Content from YouVersion / Bible.com is never accepted.
+  - type: input
+    id: name
+    attributes:
+      label: Translation name and abbreviation
+      placeholder: e.g. American Standard Version (ASV)
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language (name and BCP 47 code)
+      placeholder: e.g. Spanish (es)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source URL (official publisher or distributor)
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License and URL where it can be verified
+      placeholder: e.g. Public Domain, https://...
+    validations:
+      required: true
+  - type: textarea
+    id: permission
+    attributes:
+      label: Permission
+      description: Explain why redistribution in an open-source app is allowed, or link to written permission from the rights holder.
+    validations:
+      required: true
+  - type: dropdown
+    id: audio
+    attributes:
+      label: Is there a separately licensed audio recording?
+      options:
+        - "No / unknown"
+        - "Yes, and its license is linked above"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This text is not taken from YouVersion, Bible.com or any source whose terms forbid reuse.
+          required: true
+        - label: I am willing to open the pull request with the JSON file (optional help is fine).

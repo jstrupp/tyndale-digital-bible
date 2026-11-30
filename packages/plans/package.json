@@ -1,0 +1,13 @@
+{
+  "name": "@tyndale/plans",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reading plan files, JSON schema and helpers for Tyndale Digital Bible.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas/*": "./schemas/*",
+    "./plans/*": "./plans/*"
+  }
+}

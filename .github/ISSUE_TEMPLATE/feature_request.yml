@@ -1,0 +1,42 @@
+name: Feature suggestion
+description: Suggest an idea or improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the need, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Reader / versions / search
+        - Highlights, notes, bookmarks
+        - Accounts and sync
+        - Reading plans
+        - Offline / performance
+        - Audio
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+  - type: checkboxes
+    id: originality
+    attributes:
+      label: Originality
+      options:
+        - label: My suggestion does not ask the project to copy content, design assets or branding from another Bible app.
+          required: true

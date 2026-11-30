@@ -1,0 +1,31 @@
+{
+  "$schema": "../schemas/plan.schema.json",
+  "id": "sample-light-and-shepherd",
+  "title": "Light and Shepherd (sample plan)",
+  "description": "A three-day SAMPLE plan used to test the plan format. It uses only chapters included in the sample translations.",
+  "language": "en",
+  "author": "Tyndale Digital Bible contributors",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "sample": true,
+  "days": [
+    {
+      "day": 1,
+      "title": "In the beginning",
+      "readings": [{ "book": "GEN", "chapter": 1 }],
+      "devotional": "Read slowly and notice how often the chapter repeats a pattern. What does the order of creation suggest to you?"
+    },
+    {
+      "day": 2,
+      "title": "The shepherd",
+      "readings": [{ "book": "PSA", "chapter": 23 }],
+      "devotional": "Pick one line that stands out today and come back to it a few times before evening."
+    },
+    {
+      "day": 3,
+      "title": "The Word",
+      "readings": [{ "book": "JHN", "chapter": 1, "verse_start": 1, "verse_end": 18 }],
+      "devotional": "Compare the opening of John with the opening of Genesis you read on day 1."
+    }
+  ]
+}

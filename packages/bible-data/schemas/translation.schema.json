@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tyndale-digital-bible/schemas/translation.schema.json",
+  "title": "Tyndale Digital Bible translation file",
+  "description": "One Bible translation (or a sample of one) with licensing metadata and text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["translation", "books"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "language", "name", "license", "license_url", "attribution", "audio_available"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Stable, lowercase, kebab-case identifier. Must match the file name."
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+          "description": "BCP 47 language tag, e.g. en, es, pt-BR."
+        },
+        "language_name": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "abbreviation": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "description": "License name, e.g. Public Domain, CC BY-SA 4.0, or 'Used by written permission'."
+        },
+        "license_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://",
+          "description": "URL where the license or copyright status can be verified."
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Attribution text shown in the app's credits."
+        },
+        "source_url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "audio_available": {
+          "type": "boolean",
+          "description": "True only if a separately licensed audio recording has been cleared."
+        },
+        "sample": {
+          "type": "boolean",
+          "description": "True if this file only contains a few chapters for demo/testing."
+        }
+      }
+    },
+    "books": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "chapters"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[1-3A-Z][A-Z0-9]{2}$", "description": "USFM book code." },
+          "name": { "type": "string", "minLength": 1 },
+          "chapters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["chapter", "verses"],
+              "properties": {
+                "chapter": { "type": "integer", "minimum": 1 },
+                "verses": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["verse", "text"],
+                    "properties": {
+                      "verse": { "type": "integer", "minimum": 1 },
+                      "text": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

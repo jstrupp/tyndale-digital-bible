@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open John 1 in WEB
+        2. Turn on Compare
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, OS and browser
+      placeholder: e.g. iPhone 15, iOS 19, Safari (installed as app)
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the screen (optional)
+      description: The app URL includes the passage, e.g. .../#/web-sample/JHN/1
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs (optional)
