@@ -11,7 +11,7 @@ export interface ReaderRoute {
 
 const HASH_RE = /^#\/([a-z0-9-]+)\/([1-3A-Z][A-Z0-9]{2})\/(\d+)(?::(\d+))?(?:\?vs=([a-z0-9-]+))?$/;
 
-/** Parses "#/web-sample/JHN/1:14?vs=kjv-sample". Returns undefined for anything else. */
+/** Parses "#/web/JHN/1:14?vs=kjv". Returns undefined for anything else. */
 export function parseHash(hash: string): ReaderRoute | undefined {
   const m = HASH_RE.exec(hash);
   if (!m) return undefined;

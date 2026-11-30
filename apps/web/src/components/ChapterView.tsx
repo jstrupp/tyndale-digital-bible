@@ -1,56 +1,61 @@
 import { useEffect, useRef } from 'react';
-import { getChapter, type TranslationFile } from '@tyndale/bible-data';
+import type { Chapter, TranslationMeta } from '@tyndale/bible-data';
 
 interface Props {
-  file: TranslationFile;
-  bookId: string;
+  translation: TranslationMeta;
   bookName: string;
-  chapter: number;
+  chapterNumber: number;
+  /** Chapter text; undefined while loading or when the translation lacks it. */
+  chapter: Chapter | undefined;
+  loading?: boolean;
   highlightVerse?: number;
 }
 
-export function ChapterView({ file, bookId, bookName, chapter, highlightVerse }: Props) {
-  const ch = getChapter(file, bookId, chapter);
+export function ChapterView({ translation, bookName, chapterNumber, chapter, loading, highlightVerse }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!highlightVerse) return;
+    if (!highlightVerse || !chapter) return;
     const el = ref.current?.querySelector<HTMLElement>(`[data-verse="${highlightVerse}"]`);
     el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-  }, [highlightVerse, bookId, chapter]);
+  }, [highlightVerse, chapter]);
 
-  const label = file.translation.abbreviation ?? file.translation.name;
+  const label = translation.abbreviation ?? translation.name;
   return (
     <article
       ref={ref}
       className="chapter"
-      lang={file.translation.language}
-      aria-label={`${bookName} ${chapter}, ${file.translation.name}`}
+      lang={translation.language}
+      aria-label={`${bookName} ${chapterNumber}, ${translation.name}`}
+      aria-busy={loading || undefined}
     >
       <header className="chapter-header">
         <h2>
-          {bookName} {chapter}
+          {bookName} {chapterNumber}
         </h2>
-        <span className="version-tag" title={file.translation.name}>
+        <span className="version-tag" title={translation.name}>
           {label}
         </span>
       </header>
-      {ch ? (
+      {chapter ? (
         <p className="verses">
-          {ch.verses.map((v) => (
-            <span
-              key={v.verse}
-              data-verse={v.verse}
-              className={v.verse === highlightVerse ? 'verse highlighted' : 'verse'}
-            >
-              <sup className="verse-num">{v.verse}</sup>
-              {v.text}{' '}
-            </span>
-          ))}
+          {chapter.verses.map((v) => {
+            const on = highlightVerse !== undefined && highlightVerse >= v.verse && highlightVerse <= (v.verse_end ?? v.verse);
+            return (
+              <span key={v.verse} data-verse={v.verse} className={on ? 'verse highlighted' : 'verse'}>
+                <sup className="verse-num">{v.verse_end ? `${v.verse}-${v.verse_end}` : v.verse}</sup>
+                {v.text}{' '}
+              </span>
+            );
+          })}
+        </p>
+      ) : loading ? (
+        <p className="loading" role="status">
+          Loading…
         </p>
       ) : (
         <p className="empty">
-          {bookName} {chapter} is not available in {file.translation.name}.
+          {bookName} {chapterNumber} is not available in {translation.name}.
         </p>
       )}
     </article>

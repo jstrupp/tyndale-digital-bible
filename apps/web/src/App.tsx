@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   adjacentChapters,
-  findBook,
   getBookInfo,
   listChapters,
   sortBooks,
+  type BookFile,
   type SearchResult,
-  type TranslationFile,
+  type TranslationManifest,
+  type TranslationMeta,
 } from '@tyndale/bible-data';
-import { loadTranslation, loadTranslationIndex, type TranslationIndexEntry } from './content';
+import { loadAllBooks, loadBook, loadManifest, loadTranslationIndex } from './content';
 import { formatHash, parseHash, type ReaderRoute } from './route';
 import { ChapterView } from './components/ChapterView';
 import { SearchPanel } from './components/SearchPanel';
@@ -36,14 +37,14 @@ function persistRoute(r: ReaderRoute): void {
   }
 }
 
-/** Snaps a requested location to a chapter that exists in the primary translation. */
+/** Snaps a requested location to a chapter that exists in the primary translation's manifest. */
 function resolveRoute(
   requested: ReaderRoute | undefined,
   translationId: string,
   compareId: string | undefined,
-  primary: TranslationFile,
+  manifest: TranslationManifest,
 ): ReaderRoute {
-  const chapters = listChapters(primary);
+  const chapters = listChapters(manifest);
   const exact = chapters.find((c) => c.bookId === requested?.bookId && c.chapter === requested?.chapter);
   const place = exact ?? chapters.find((c) => c.bookId === requested?.bookId) ?? chapters[0];
   return {
@@ -55,9 +56,12 @@ function resolveRoute(
   };
 }
 
+const bookKey = (translationId: string, bookId: string) => `${translationId}/${bookId}`;
+
 export function App() {
-  const [index, setIndex] = useState<TranslationIndexEntry[]>();
-  const [files, setFiles] = useState<Record<string, TranslationFile>>({});
+  const [index, setIndex] = useState<TranslationMeta[]>();
+  const [manifests, setManifests] = useState<Record<string, TranslationManifest>>({});
+  const [books, setBooks] = useState<Record<string, BookFile>>({});
   const [error, setError] = useState<string>();
   const [requested, setRequested] = useState<ReaderRoute | undefined>(() => parseHash(readInitialHash()));
   const [searchOpen, setSearchOpen] = useState(false);
@@ -87,16 +91,17 @@ export function App() {
 
   // Resolve the requested location against what actually exists (derived during
   // render, not via effects): unknown versions fall back to the first one.
-  const primaryEntry = index
-    ? ((requested && byId.get(requested.translationId)) ?? index[0])
-    : undefined;
-  const compareEntry =
-    requested?.compareId && requested.compareId !== primaryEntry?.id ? byId.get(requested.compareId) : undefined;
-  const primary = primaryEntry ? files[primaryEntry.id] : undefined;
-  const compare = compareEntry ? files[compareEntry.id] : undefined;
+  const primaryMeta = index ? ((requested && byId.get(requested.translationId)) ?? index[0]) : undefined;
+  const compareMeta =
+    requested?.compareId && requested.compareId !== primaryMeta?.id ? byId.get(requested.compareId) : undefined;
+  const primaryManifest = primaryMeta ? manifests[primaryMeta.id] : undefined;
+  const compareManifest = compareMeta ? manifests[compareMeta.id] : undefined;
   const route = useMemo(
-    () => (primaryEntry && primary ? resolveRoute(requested, primaryEntry.id, compareEntry?.id, primary) : undefined),
-    [requested, primaryEntry, compareEntry, primary],
+    () =>
+      primaryMeta && primaryManifest
+        ? resolveRoute(requested, primaryMeta.id, compareMeta?.id, primaryManifest)
+        : undefined,
+    [requested, primaryMeta, compareMeta, primaryManifest],
   );
 
   // Keep the URL in sync with the resolved location (external system, no state).
@@ -104,15 +109,35 @@ export function App() {
     if (route) persistRoute(route);
   }, [route]);
 
-  // Load the translation files we need.
+  // Load the manifests we need.
   useEffect(() => {
-    for (const entry of [primaryEntry, compareEntry]) {
-      if (!entry || files[entry.id]) continue;
-      loadTranslation(entry)
-        .then((f) => setFiles((prev) => ({ ...prev, [entry.id]: f })))
+    for (const meta of [primaryMeta, compareMeta]) {
+      if (!meta || manifests[meta.id]) continue;
+      loadManifest(meta.id)
+        .then((m) => setManifests((prev) => ({ ...prev, [meta.id]: m })))
         .catch((e: Error) => setError(e.message));
     }
-  }, [primaryEntry, compareEntry, files]);
+  }, [primaryMeta, compareMeta, manifests]);
+
+  // Load the current book's text for each visible translation.
+  useEffect(() => {
+    if (!route) return;
+    for (const manifest of [primaryManifest, compareManifest]) {
+      if (!manifest) continue;
+      const id = manifest.translation.id;
+      const entry = manifest.books.find((b) => b.id === route.bookId);
+      if (!entry || books[bookKey(id, entry.id)]) continue;
+      loadBook(id, entry)
+        .then((b) => setBooks((prev) => ({ ...prev, [bookKey(id, b.id)]: b })))
+        .catch((e: Error) => setError(e.message));
+    }
+  }, [route, primaryManifest, compareManifest, books]);
+
+  const loadAll = useCallback(
+    async (onProgress: (loaded: number, total: number) => void) =>
+      primaryManifest ? loadAllBooks(primaryManifest, onProgress) : [],
+    [primaryManifest],
+  );
 
   if (error) {
     return (
@@ -124,7 +149,7 @@ export function App() {
     );
   }
 
-  if (!index || !route || !primary) {
+  if (!index || !route || !primaryMeta || !primaryManifest) {
     return (
       <Shell onSearch={undefined} onCredits={undefined}>
         <p className="loading" role="status">
@@ -134,12 +159,16 @@ export function App() {
     );
   }
 
-  const books = sortBooks(primary.books);
-  const book = findBook(primary, route.bookId);
-  const bookName = book?.name ?? getBookInfo(route.bookId)?.name ?? route.bookId;
-  const chapterNumbers = book ? book.chapters.map((c) => c.chapter).sort((a, b) => a - b) : [];
-  const { prev, next } = adjacentChapters(primary, route.bookId, route.chapter);
-  const anySample = index.some((t) => t.sample);
+  const bookList = sortBooks(primaryManifest.books);
+  const manifestBook = primaryManifest.books.find((b) => b.id === route.bookId);
+  const bookName = manifestBook?.name ?? getBookInfo(route.bookId)?.name ?? route.bookId;
+  const chapterNumbers = Array.from({ length: manifestBook?.chapters ?? 0 }, (_, i) => i + 1);
+  const { prev, next } = adjacentChapters(primaryManifest, route.bookId, route.chapter);
+  const sampleNames = index.filter((t) => t.sample).map((t) => t.abbreviation ?? t.name);
+
+  const primaryBook = books[bookKey(primaryMeta.id, route.bookId)];
+  const compareBook = compareMeta ? books[bookKey(compareMeta.id, route.bookId)] : undefined;
+  const compareHasBook = !!compareManifest?.books.some((b) => b.id === route.bookId);
 
   const onSelectResult = (r: SearchResult) => {
     navigate({ ...route, bookId: r.bookId, chapter: r.chapter, verse: r.verse });
@@ -157,9 +186,10 @@ export function App() {
 
   return (
     <Shell onSearch={() => setSearchOpen((o) => !o)} onCredits={() => setCreditsOpen(true)}>
-      {anySample && (
+      {sampleNames.length > 0 && (
         <p className="sample-banner">
-          Sample data: this build includes only a few public-domain chapters (Genesis 1, Psalm 23, John 1).
+          Sample data: {sampleNames.join(', ')} {sampleNames.length === 1 ? 'includes' : 'include'} only part of the
+          text.
         </p>
       )}
 
@@ -170,13 +200,9 @@ export function App() {
             <select
               aria-label="Book"
               value={route.bookId}
-              onChange={(e) => {
-                const b = findBook(primary, e.target.value);
-                const first = b ? Math.min(...b.chapters.map((c) => c.chapter)) : 1;
-                navigate({ ...route, bookId: e.target.value, chapter: first, verse: undefined });
-              }}
+              onChange={(e) => navigate({ ...route, bookId: e.target.value, chapter: 1, verse: undefined })}
             >
-              {books.map((b) => (
+              {bookList.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
                 </option>
@@ -204,9 +230,17 @@ export function App() {
             label="Version"
             translations={index}
             value={route.translationId}
-            onChange={(id) => navigate({ ...route, translationId: id, compareId: route.compareId === id ? undefined : route.compareId })}
+            onChange={(id) =>
+              navigate({ ...route, translationId: id, compareId: route.compareId === id ? undefined : route.compareId })
+            }
           />
-          <button type="button" className={route.compareId ? 'toggle on' : 'toggle'} aria-pressed={!!route.compareId} onClick={toggleCompare} disabled={index.length < 2}>
+          <button
+            type="button"
+            className={route.compareId ? 'toggle on' : 'toggle'}
+            aria-pressed={!!route.compareId}
+            onClick={toggleCompare}
+            disabled={index.length < 2}
+          >
             Compare
           </button>
           {route.compareId && (
@@ -220,18 +254,36 @@ export function App() {
         </div>
       </nav>
 
-      {searchOpen && <SearchPanel file={primary} onSelect={onSelectResult} onClose={() => setSearchOpen(false)} />}
+      {searchOpen && (
+        <SearchPanel
+          key={primaryMeta.id}
+          translation={primaryMeta}
+          currentBook={primaryBook}
+          loadAll={loadAll}
+          onSelect={onSelectResult}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
 
-      <main className={compare ? 'reader compare' : 'reader'}>
-        <ChapterView file={primary} bookId={route.bookId} bookName={bookName} chapter={route.chapter} highlightVerse={route.verse} />
-        {route.compareId &&
-          (compare ? (
-            <ChapterView file={compare} bookId={route.bookId} bookName={bookName} chapter={route.chapter} highlightVerse={route.verse} />
-          ) : (
-            <p className="loading" role="status">
-              Loading…
-            </p>
-          ))}
+      <main className={compareMeta ? 'reader compare' : 'reader'}>
+        <ChapterView
+          translation={primaryMeta}
+          bookName={bookName}
+          chapterNumber={route.chapter}
+          chapter={primaryBook?.chapters.find((c) => c.chapter === route.chapter)}
+          loading={!primaryBook}
+          highlightVerse={route.verse}
+        />
+        {compareMeta && (
+          <ChapterView
+            translation={compareMeta}
+            bookName={bookName}
+            chapterNumber={route.chapter}
+            chapter={compareBook?.chapters.find((c) => c.chapter === route.chapter)}
+            loading={!compareManifest || (compareHasBook && !compareBook)}
+            highlightVerse={route.verse}
+          />
+        )}
       </main>
 
       <nav className="pager" aria-label="Chapter navigation">

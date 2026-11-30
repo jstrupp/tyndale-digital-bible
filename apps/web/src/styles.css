@@ -69,6 +69,8 @@ button.toggle.on { background: var(--brand); color: #fff; border-color: var(--br
 .search-panel { padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); max-width: 60rem; width: 100%; margin: 0 auto; }
 .search-row { display: flex; gap: 0.5rem; }
 .search-row input { flex: 1; min-width: 0; }
+.search-scope { display: flex; gap: 1rem; font-size: 0.9rem; }
+.search-scope label { display: inline-flex; align-items: center; gap: 0.3rem; }
 .search-count { color: var(--muted); font-size: 0.9rem; }
 .search-results { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
 .search-results button {
