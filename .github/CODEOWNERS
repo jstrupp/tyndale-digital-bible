@@ -1,17 +1,17 @@
 # CODEOWNERS: maintainers who must review changes to these paths.
-# Replace the placeholder team handles below with real GitHub users or teams
-# once the repository is published (e.g. @tyndale-digital-bible/maintainers).
+# Personal repository: all paths are owned by @jstrupp. Add teams or more
+# maintainers here as the project grows.
 
-*                                   @tyndale-maintainers
+*                                   @jstrupp
 
 # Content and licensing: require a content/licensing reviewer.
-/packages/bible-data/translations/  @tyndale-content-reviewers
-/packages/bible-data/schemas/       @tyndale-content-reviewers
-/packages/plans/plans/              @tyndale-content-reviewers
-/packages/plans/schemas/            @tyndale-content-reviewers
-/docs/LICENSING.md                  @tyndale-content-reviewers
-/LICENSE                            @tyndale-maintainers
-/scripts/validate-content.ts        @tyndale-content-reviewers
+/packages/bible-data/translations/  @jstrupp
+/packages/bible-data/schemas/       @jstrupp
+/packages/plans/plans/              @jstrupp
+/packages/plans/schemas/            @jstrupp
+/docs/LICENSING.md                  @jstrupp
+/LICENSE                            @jstrupp
+/scripts/validate-content.ts        @jstrupp
 
 # CI and repository settings
-/.github/                           @tyndale-maintainers
+/.github/                           @jstrupp
